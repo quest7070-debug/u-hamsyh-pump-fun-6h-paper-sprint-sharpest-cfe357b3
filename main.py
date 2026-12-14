@@ -19,8 +19,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ven
 import makefun_bot  # noqa: E402
 
 SOL = makefun_bot.LAMPORTS_PER_SOL
-STRONG_STAKE = 150_000_000          # 0.06 SOL
-NORMAL_STAKE = 100_000_000          # 0.04 SOL
+STRONG_STAKE = 150_000_000          # 0.15 SOL
+NORMAL_STAKE = 100_000_000          # 0.10 SOL
 FILLER_STAKE = 20_000_000          # 0.02 SOL, still above the 0.01 round-trip floor
 MIN_STAKE = 15_000_000
 SLIPPAGE_BPS = 1200
