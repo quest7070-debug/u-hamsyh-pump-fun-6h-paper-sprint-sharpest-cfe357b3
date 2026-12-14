@@ -19,11 +19,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ven
 import makefun_bot  # noqa: E402
 
 SOL = makefun_bot.LAMPORTS_PER_SOL
-STRONG_STAKE = 120_000_000          # 0.06 SOL
-NORMAL_STAKE = 80_000_000          # 0.04 SOL
+STRONG_STAKE = 45_000_000          # 0.06 SOL
+NORMAL_STAKE = 30_000_000          # 0.04 SOL
 FILLER_STAKE = 20_000_000          # 0.02 SOL, still above the 0.01 round-trip floor
 MIN_STAKE = 15_000_000
-SLIPPAGE_BPS = 300
+SLIPPAGE_BPS = 1200
 
 # Per-mint chorus bookkeeping, built only from events this run has seen.
 buyers = {}        # mint -> set of buyer wallets
@@ -93,10 +93,10 @@ def _exit_orders(state, orders, budget):
         quiet = state.slot - last_trade_slot.get(mint, state.slot)
         sell_led = sell_flow.get(mint, 0) > buy_flow.get(mint, 0) * 0.55
         reason = (
-            ratio >= 1.35
-            or ratio <= 0.88
-            or (peak_ratio[mint] >= 1.18 and ratio <= peak_ratio[mint] * 0.92)
-            or held_slots >= 2600
+            ratio >= 1.18
+            or ratio <= 0.92
+            or (peak_ratio[mint] >= 1.08 and ratio <= peak_ratio[mint] * 0.95)
+            or held_slots >= 700
             or (held_slots >= 250 and quiet >= 250)
             or (held_slots >= 120 and sell_led and ratio < 1.03)
         )
@@ -137,9 +137,9 @@ def on_batch(state, batch):
     need = 26 - (round_trips[0] + len(state.positions) + len(entered - set(state.positions)))
     late = elapsed > 22000 and need > 0
     very_late = elapsed > 40000 and need > 0
-    min_buyers = 5 if very_late else 7 if late else 12
-    min_share = 0.60 if very_late else 0.70 if late else 0.82
-    max_age = 6000 if very_late else 3500 if late else 1400
+    min_buyers = 5 if very_late else 7 if late else 9
+    min_share = 0.60 if very_late else 0.70 if late else 0.80
+    max_age = 6000 if very_late else 3500 if late else 900
 
     slots = caps["max_open_positions"] - state.committed_position_count()
     # Sells sent this batch free a seat next batch, not this one; stay conservative.
@@ -163,21 +163,23 @@ def on_batch(state, batch):
         if age < 0 or age > max_age:
             continue
         real = curve.real_quote_reserves
-        if real < 8 * SOL or real > 50 * SOL:
+        if real < 5 * SOL or real > 35 * SOL:
             continue
         b, s, share = _chorus_score(mint)
         if b < min_buyers or share < min_share or s > b:
             continue
-        if curve.trades < 22:
+        if curve.trades < 16:
             continue
         candidates.append((-b, -share, mint))
     candidates.sort()
 
     for _nb, _ns, mint in candidates:
+        if len(entered) >= 70 and need <= 0:
+            break
         if budget <= 0 or slots <= 0:
             break
         b, _s, share = _chorus_score(mint)
-        stake = STRONG_STAKE if (b >= 16 and share >= 0.88) else NORMAL_STAKE
+        stake = STRONG_STAKE if (b >= 14 and share >= 0.88) else NORMAL_STAKE
         if late or very_late:
             stake = min(stake, FILLER_STAKE) if b < 7 else stake
         cap = state.max_buy_lamports(mint)
