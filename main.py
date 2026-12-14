@@ -139,7 +139,7 @@ def on_batch(state, batch):
     very_late = elapsed > 40000 and need > 0
     min_buyers = 5 if very_late else 7 if late else 11
     min_share = 0.60 if very_late else 0.70 if late else 0.84
-    max_age = 6000 if very_late else 3500 if late else 900
+    max_age = 6000 if very_late else 3500 if late else 650
 
     slots = caps["max_open_positions"] - state.committed_position_count()
     # Sells sent this batch free a seat next batch, not this one; stay conservative.
@@ -163,7 +163,7 @@ def on_batch(state, batch):
         if age < 0 or age > max_age:
             continue
         real = curve.real_quote_reserves
-        if real < 5 * SOL or real > 35 * SOL:
+        if real < 10 * SOL or real > 35 * SOL:
             continue
         b, s, share = _chorus_score(mint)
         if b < min_buyers or share < min_share or s > b:
