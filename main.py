@@ -93,10 +93,10 @@ def _exit_orders(state, orders, budget):
         quiet = state.slot - last_trade_slot.get(mint, state.slot)
         sell_led = sell_flow.get(mint, 0) > buy_flow.get(mint, 0) * 0.55
         reason = (
-            ratio >= 1.32
+            ratio >= 1.55
             or ratio <= 0.92
             or (peak_ratio[mint] >= 1.15 and ratio <= peak_ratio[mint] * 0.95)
-            or held_slots >= 1500
+            or held_slots >= 2600
             or (held_slots >= 250 and quiet >= 250)
             or (held_slots >= 120 and sell_led and ratio < 1.03)
         )
