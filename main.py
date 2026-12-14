@@ -137,8 +137,8 @@ def on_batch(state, batch):
     need = 26 - (round_trips[0] + len(state.positions) + len(entered - set(state.positions)))
     late = elapsed > 22000 and need > 0
     very_late = elapsed > 40000 and need > 0
-    min_buyers = 5 if very_late else 7 if late else 9
-    min_share = 0.60 if very_late else 0.70 if late else 0.80
+    min_buyers = 5 if very_late else 7 if late else 11
+    min_share = 0.60 if very_late else 0.70 if late else 0.84
     max_age = 6000 if very_late else 3500 if late else 900
 
     slots = caps["max_open_positions"] - state.committed_position_count()
@@ -174,7 +174,7 @@ def on_batch(state, batch):
     candidates.sort()
 
     for _nb, _ns, mint in candidates:
-        if len(entered) >= 70 and need <= 0:
+        if len(entered) >= 36 and need <= 0:
             break
         if budget <= 0 or slots <= 0:
             break
